@@ -1,8 +1,8 @@
 # HSA Simulator
 
-A local Health Savings Account simulator for the Human Interest SWE take-home
-assignment. Create users and accounts, deposit simulated USD funds, issue virtual
-debit cards, and simulate qualified or declined purchases through a web UI.
+A local Health Savings Account simulator. Create users and accounts, deposit
+simulated USD funds, issue virtual debit cards, and simulate qualified or declined
+purchases through a web UI.
 
 Built with React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, Alembic,
 and PostgreSQL. Docker Compose runs the frontend, API, and database locally.
@@ -23,8 +23,7 @@ Compose waits for Postgres to be healthy, then runs the one-time `migrate` servi
 the frontend starts after the backend is healthy. A migration failure blocks
 backend startup; inspect it with `docker compose logs migrate`. The migration
 container exiting with code 0 is expected. Running the stack again applies any
-pending migrations without clearing existing data; reviewers do not need to
-generate migrations.
+pending migrations without clearing existing data.
 
 | Service | URL |
 | --- | --- |
@@ -41,7 +40,7 @@ Rebuild with `docker compose up --build` after code or dependency changes. The
 example credentials are for local development. Ports 5432, 8000, and 5173 must be
 available; services are exposed on the local machine only.
 
-## Reviewer walkthrough
+## Browser walkthrough
 
 The database starts without seeded users or accounts.
 
@@ -137,7 +136,7 @@ npm run build
 ```
 
 There is currently no committed frontend automated interaction test suite. Use the
-reviewer walkthrough for browser verification. A successful test run does not
+browser walkthrough for manual verification. A successful test run does not
 replace checking setup against a fresh application database: test fixtures apply
 migrations independently of application startup.
 
@@ -191,13 +190,9 @@ not implemented.
 - `tests/`: backend integration and concurrent-request tests.
 - `docs/project-context.md`: original project assumptions and collaboration conventions.
 
-## Submission materials
+## Project documentation
 
-The following required materials are still pending in this checkout:
-
-- `architecture.md`: architecture, request flow, data model, concurrency handling,
+- [Architecture](architecture.md) covers request flow, the data model, concurrency,
   and design tradeoffs.
-- `ai-usage.md`: tools used, assistance provided, representative prompts/workflows,
-  one corrected AI output, and final verification.
-- Demo video link: up to five minutes covering the application, architecture,
-  data model, transaction processing, improvements, and AI usage/validation.
+- [AI usage](ai-usage.md) covers the tools used, representative workflows,
+  a correction to the Docker setup, and verification.

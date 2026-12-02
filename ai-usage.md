@@ -16,7 +16,7 @@ Technical descriptions here follow the implemented design in
 
 | Tool | How I used it |
 | --- | --- |
-| ChatGPT and Claude | Assignment planning, HSA concepts, monetary modeling, ledger design, idempotency, concurrency, system invariants, and comparisons of implementation options. |
+| ChatGPT and Claude | Project planning, HSA concepts, monetary modeling, ledger design, idempotency, concurrency, system invariants, and comparisons of implementation options. |
 | Perplexity | Research into HSAs, qualified expenses, idempotency, invariants, and supporting references. |
 | Codex | Project scaffolding; database models and migrations; API routes, services, and ledger helpers; React/TypeScript UI; automated tests; debugging; repository review; and documentation drafts. |
 
@@ -40,8 +40,8 @@ I iterated on my own design notes and asked ChatGPT and Claude to identify missi
 rules and tradeoffs. Follow-up questions covered request hashes, positive amounts
 versus signed balance changes, concurrency control, and ledger immutability.
 
-I chose one transaction table to serve as both history and ledger rather than
-separate business-transaction and ledger tables, to keep the assignment manageable.
+I chose one transaction table to serve as both history and ledger to keep the
+implementation manageable.
 I also chose a stored account balance for quick reads, with balance changes and
 ledger inserts committed atomically. Approved deposits have positive balance
 changes, approved purchases have negative changes, and declines have zero impact.
@@ -88,9 +88,9 @@ before asking Codex to implement it. The resulting tests launch overlapping
 requests against PostgreSQL and inspect committed outcomes. Threads create the
 test concurrency; database locking and conditional updates provide correctness.
 
-I also asked Codex to review the repository against the original assignment.
-That review checked implementation gaps, setup, documentation, and verification,
-and identified the fresh-database startup problem below.
+I also asked Codex to review the repository for implementation gaps and check
+setup, documentation, and verification. The review identified the fresh-database
+startup problem below.
 
 ## An incomplete AI output and how it was corrected
 
@@ -135,7 +135,7 @@ startup initializes the application database.
 
 There is no committed frontend interaction test suite, and the supplied logs do
 not establish a completed personal browser walkthrough. The manual flow in
-[README.md](README.md#reviewer-walkthrough) remains the guide for that check.
+[README.md](README.md#browser-walkthrough) remains the guide for that check.
 
 My role was to set requirements, question proposed behavior, choose tradeoffs,
 and direct corrections. AI-generated code and tests were useful evidence, but

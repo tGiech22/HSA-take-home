@@ -1,10 +1,9 @@
 # Architecture
 
-This HSA simulator focuses on the assignment's core flows: creating accounts,
-depositing funds, issuing virtual cards, and approving or declining simulated
-purchases while keeping balances correct under concurrent requests. It runs
-locally and deliberately leaves banking integrations and production identity
-management outside scope.
+This HSA simulator supports creating accounts, depositing funds, issuing virtual
+cards, and approving or declining simulated purchases while keeping balances
+correct under concurrent requests. It runs locally and deliberately leaves banking
+integrations and production identity management outside scope.
 
 ## System overview
 
@@ -48,17 +47,16 @@ balance comes from the account-list endpoint; the selector filters that list by
 the selected user. These frontend filters are not access control.
 
 The dashboard remains mounted while the deposit page is open. Returning after a
-deposit preserves the displayed data until the reviewer uses **Refresh data**;
-successful purchases and card actions trigger dashboard reloads. Full Transaction
+deposit preserves the displayed data until the user clicks **Refresh data**.
+Successful purchases and card actions trigger dashboard reloads. Full Transaction
 History and transaction-detail views, deposit history, and a dedicated Concurrent
 Purchase Demo UI remain planned features rather than implemented pages.
 
 ## Data model
 
 All tables use integer primary keys. These are easy to read and type during local
-development, API testing, and debugging. Distributed ID generation and opaque
-public identifiers are not needed for this assignment; integer IDs are not an
-access-control mechanism.
+development, API testing, and debugging. The simulator runs against a single
+database, and access control is outside its scope.
 
 | Table | Purpose and important fields |
 | --- | --- |
@@ -159,8 +157,8 @@ are not currently implemented.
 
 ### Create an account and issue a card
 
-A reviewer creates or selects a simulated user, then creates an account belonging
-to that user. A card-issuance request supplies the cardholder name. The service
+The UI lets users create or select a simulated user, then create an account for
+that user. A card-issuance request supplies the cardholder name. The service
 locks the account, deactivates expired active cards, checks for an existing active
 card, and inserts simulated card details. A partial unique index independently
 enforces at most one `ACTIVE` card per account.
@@ -222,8 +220,8 @@ The purchase's conditional debit and the database's nonnegative-balance constrai
 provide additional protection. Deposits use an atomic SQL increment, which also
 acquires a row lock and coordinates with competing balance updates.
 
-For the assignment's example, start with $100 and submit qualified $80 and $50
-purchases concurrently. If $80 commits first, $20 remains and $50 is declined.
+For example, start with $100 and submit qualified $80 and $50 purchases
+concurrently. If $80 commits first, $20 remains and $50 is declined.
 If $50 commits first, $50 remains and $80 is declined. The winner is not guaranteed;
 only one can be approved, and the balance cannot become negative. A failed ledger
 insert also rolls back the corresponding debit or deposit.
@@ -256,9 +254,8 @@ no retry workflow; unknown outcomes are reported without automatic resubmission.
 ## Ledger immutability
 
 The chosen protection is an append-only repository API and no HTTP update/delete
-operations for transaction rows. It is quick to implement and keeps the audit path
-clear within the assignment's time limit. It does not stop direct SQL or another
-code path with write access from modifying history.
+operations for transaction rows. This keeps the audit path simple. Direct SQL and
+other code paths with write access can still modify history.
 
 A PostgreSQL trigger rejecting updates and deletes would add database-level
 protection, at the cost of database-specific logic and migration maintenance.
@@ -304,7 +301,7 @@ that startup path separately from the integration-test fixtures.
 
 ## Scope and future improvements
 
-Selected users replace authentication for local evaluation. Services validate the
+The simulator uses selected users for local operation. Services validate the
 supplied user/account relationship, but callers can choose another user ID and
 listing endpoints expose simulator data. This is not production access control.
 
